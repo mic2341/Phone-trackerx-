@@ -33,21 +33,20 @@ jobs:
             pkg-config zlib1g-dev \
             libffi-dev libssl-dev cmake
 
-      - name: Install Android SDK tools
+      -       - name: Install Android SDK tools
         run: |
-          SDK_ROOT="$ANDROID_HOME"
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
 
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            --sdk_root="$SDK_ROOT" --licenses
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses
 
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            --sdk_root="$SDK_ROOT" \
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          echo "ANDROIDSDK=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/build-tools/35.0.0" >> $GITHUB_PATH
 
       - name: Install Buildozer
         run: |
