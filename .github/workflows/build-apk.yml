@@ -1,3 +1,25 @@
+
+name: Build PhoneTrackX APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -6,61 +28,18 @@
             openjdk-17-jdk \
             build-essential \
             python3-dev \
-            autoconf \
-            automake \
-            libtool \
-            libtool-bin \
-            libltdl-dev
-            python3-dev \
-            autoconf libtool \
+            autoconf automake \
+            libtool libtool-bin libltdl-dev \
             pkg-config zlib1g-dev \
             libffi-dev libssl-dev cmake
 
       - name: Install Buildozer
         run: |
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install buildozer cython==0.29.36
-
-      - name: Configure Buildozer
-        run: |
-          grep -q '^android.skip_update[[:space:]]*=' buildozer.spec || \
-          sed -i '/^android.build_tools_version[[:space:]]*=/a android.skip_update = True' buildozer.spec
-
-      - name: Install Android SDK
-        run: |
-          export ANDROID_HOME="$HOME/.buildozer/android/platform/android-sdk"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-
-          curl -fsSL \
-            -o /tmp/cmdline-tools.zip \
-            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-
-          unzip -q /tmp/cmdline-tools.zip \
-            -d "$ANDROID_HOME/cmdline-tools"
-
-          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" \
-             "$ANDROID_HOME/cmdline-tools/latest"
-
-          mkdir -p "$ANDROID_HOME/tools/bin"
-
-          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "$ANDROID_HOME/tools/bin/sdkmanager"
-
-          yes | "$ANDROID_HOME/tools/bin/sdkmanager" \
-            --sdk_root="$ANDROID_HOME" --licenses
-
-          "$ANDROID_HOME/tools/bin/sdkmanager" \
-            --sdk_root="$ANDROID_HOME" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          python -m pip install --upgrade pip
+          python -m pip install buildozer cython
 
       - name: Build APK
         run: |
-          export ANDROID_HOME="$HOME/.buildozer/android/platform/android-sdk"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           buildozer android debug
 
       - name: Upload APK
@@ -68,4 +47,3 @@
         with:
           name: PhoneTrackX-APK
           path: bin/*.apk
-          if-no-files-found: error
