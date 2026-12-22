@@ -1,68 +1,18 @@
 
-name: Build PhoneTrackX APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install system dependencies
+      - name: Install Android SDK command-line tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip \
-            openjdk-17-jdk \
-            python3-pip python3-venv \
-            build-essential autoconf automake \
-            libtool pkg-config \
-            zlib1g-dev libffi-dev libssl-dev \
-            libncurses5-dev libncursesw5-dev cmake
+          sudo apt-get install -y google-android-cmdline-tools-13.0-installer
 
-      - name: Install Android SDK packages
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          yes | sdkmanager --licenses
-          sdkmanager \
+          SDKMANAGER=$(find /usr/lib/android-sdk -name sdkmanager -type f | head -n 1)
+
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/lib/android-sdk" >> "$GITHUB_ENV"
+
+          sudo chmod +x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root=/usr/lib/android-sdk --licenses
+
+          "$SDKMANAGER" --sdk_root=/usr/lib/android-sdk \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
-          sdkmanager --list_installed
-
-      - name: Install Buildozer
-        run: |
-          python3 -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install buildozer Cython==0.29.36
-
-      - name: Configure environment
-        run: |
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
-
-      - name: Verify Android tools
-        run: |
-          java -version
-          cython --version
-          ls "$ANDROID_HOME/build-tools/35.0.0/aidl"
-
-      - name: Build APK
-        run: |
-          buildozer android debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PhoneTrackX-APK
-          path: bin/*.apk
-          if-no-files-found: error
