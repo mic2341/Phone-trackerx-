@@ -9,7 +9,7 @@ source.include_exts = py,kv,png,jpg,atlas
 
 version = 1.0
 
-requirements = python3,kivy,requests,python-dotenv,phonenumbers
+requirements = python3,kivy,phonenumbers
 
 orientation = portrait
 
