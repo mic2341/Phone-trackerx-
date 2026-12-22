@@ -1,3 +1,4 @@
+
 name: Build PhoneTrackX APK
 
 on:
@@ -20,32 +21,42 @@ jobs:
           sudo apt-get install -y \
             git zip unzip \
             openjdk-17-jdk \
-            python3-pip \
-            python3-venv \
-            build-essential \
-            autoconf automake \
+            python3-pip python3-venv \
+            build-essential autoconf automake \
             libtool pkg-config \
             zlib1g-dev libffi-dev libssl-dev \
-            libncurses5-dev libncursesw5-dev \
-            cmake
+            libncurses5-dev libncursesw5-dev cmake
 
-      - name: Install Buildozer and Cython
+      - name: Install Android SDK packages
         run: |
-          python3 -m pip install --user --upgrade pip
-          python3 -m pip install --user \
-            buildozer \
-            Cython==0.29.36
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          sdkmanager --list_installed
 
-      - name: Add Python tools to PATH
+      - name: Install Buildozer
         run: |
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install buildozer Cython==0.29.36
 
-      - name: Check installation
+      - name: Configure environment
         run: |
-          python3 -m pip show buildozer
-          python3 -m pip show Cython
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
 
-      - name: Build Android APK
+      - name: Verify Android tools
+        run: |
+          java -version
+          cython --version
+          ls "$ANDROID_HOME/build-tools/35.0.0/aidl"
+
+      - name: Build APK
         run: |
           buildozer android debug
 
