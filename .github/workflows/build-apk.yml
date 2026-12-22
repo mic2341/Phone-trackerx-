@@ -11,29 +11,53 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip \
+            git \
+            zip \
+            unzip \
             openjdk-17-jdk \
-            python3-pip python3-venv \
-            build-essential autoconf automake \
-            libtool pkg-config \
-            zlib1g-dev libffi-dev libssl-dev
+            python3-pip \
+            python3-venv \
+            build-essential \
+            autoconf \
+            automake \
+            libtool \
+            pkg-config \
+            zlib1g-dev \
+            libffi-dev \
+            libssl-dev \
+            libncurses5-dev \
+            libncursesw5-dev \
+            cmake
 
-      - name: Install Buildozer
+      - name: Set up Python environment
         run: |
           python3 -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install buildozer cython==0.29.36
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install \
+            buildozer \
+            Cython==0.29.36
 
-      - name: Build APK
+      - name: Add Python environment to PATH
         run: |
-          .venv/bin/buildozer android debug
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Check Buildozer and Cython
+        run: |
+          which buildozer
+          which cython
+          cython --version
+          buildozer --version
+
+      - name: Build Android APK
+        run: |
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
