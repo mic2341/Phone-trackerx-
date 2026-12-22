@@ -31,12 +31,20 @@ jobs:
             libffi-dev \
             libssl-dev
 
-      - name: Install Buildozer
+      -             - name: Install Buildozer
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install buildozer cython
+        run: |
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
         run: |
           python3 -m pip install --user --upgrade pip --break-system-packages
           python3 -m pip install --user buildozer cython --break-system-packages
 
-      - name: Add Buildozer to PATH
+      - name:      - name: Add Buildozer to PATH
+        run: |
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
         run: |
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
