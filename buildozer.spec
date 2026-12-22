@@ -1,47 +1,27 @@
-name: Build PhoneTrackX APK
+[app]
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+title = PhoneTrackX
+package.name = phonetrackx
+package.domain = org.mic2341
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+source.dir = .
+source.include_exts = py,kv,png,jpg,atlas
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+version = 1.0
 
-      - name: Install dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk
+requirements = python3,kivy,requests,python-dotenv,phonenumbers
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+orientation = portrait
 
-      - name: Install Buildozer
-        run: |
-          pip install --upgrade pip
-          pip install buildozer cython
+fullscreen = 0
 
-      - name: Install Android SDK tools
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+android.permissions = INTERNET
+android.api = 35
+android.minapi = 23
+android.archs = arm64-v8a
+android.accept_sdk_license = True
 
-      - name: Build APK
-        run: |
-          buildozer android debug
+[buildozer]
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PhoneTrackX-APK
-          path: bin/*.apk
+log_level = 2
+warn_on_root = 1
