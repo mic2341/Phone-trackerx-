@@ -18,42 +18,32 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git \
-            zip \
-            unzip \
+            git zip unzip \
             openjdk-17-jdk \
             python3-pip \
             python3-venv \
             build-essential \
-            autoconf \
-            automake \
-            libtool \
-            pkg-config \
-            zlib1g-dev \
-            libffi-dev \
-            libssl-dev \
-            libncurses5-dev \
-            libncursesw5-dev \
+            autoconf automake \
+            libtool pkg-config \
+            zlib1g-dev libffi-dev libssl-dev \
+            libncurses5-dev libncursesw5-dev \
             cmake
 
-      - name: Set up Python environment
+      - name: Install Buildozer and Cython
         run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install \
+          python3 -m pip install --user --upgrade pip
+          python3 -m pip install --user \
             buildozer \
             Cython==0.29.36
 
-      - name: Add Python environment to PATH
+      - name: Add Python tools to PATH
         run: |
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Check Buildozer and Cython
+      - name: Check installation
         run: |
-          which buildozer
-          which cython
-          cython --version
-          buildozer --version
+          python3 -m pip show buildozer
+          python3 -m pip show Cython
 
       - name: Build Android APK
         run: |
