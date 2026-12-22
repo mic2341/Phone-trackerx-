@@ -1,10 +1,11 @@
 from kivy.app import App
+from kivy.core.window import Window
 from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
 
 import phonenumbers
-from phonenumbers import geocoder, carrier, timezone
+from phonenumbers import carrier, geocoder, timezone
 
 KV = r"""
 <Root>:
@@ -33,6 +34,7 @@ KV = r"""
         size_hint_y: None
         height: "52dp"
         font_size: "16sp"
+        on_text_validate: root.lookup_number(self.text)
 
     Button:
         text: "Check number"
@@ -57,6 +59,7 @@ KV = r"""
         size_hint_y: None
         height: "34dp"
 """
+
 
 class Root(BoxLayout):
     result_text = StringProperty(
@@ -95,10 +98,13 @@ class Root(BoxLayout):
         except phonenumbers.NumberParseException as exc:
             self.result_text = f"Could not read that number: {exc}"
 
+
 class PhoneTrackerXApp(App):
     def build(self):
+        Window.softinput_mode = "pan"
         Builder.load_string(KV)
         return Root()
+
 
 if __name__ == "__main__":
     PhoneTrackerXApp().run()
